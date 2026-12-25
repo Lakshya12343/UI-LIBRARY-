@@ -1,0 +1,33 @@
+name: ui_library
+description: A cookbook of Flutter UI components and animations.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.8.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  # Font files are downloaded by the build workflow.
+  fonts:
+    - family: WorkSans
+      fonts:
+        - asset: assets/fonts/WorkSans.ttf
+    - family: Comfortaa
+      fonts:
+        - asset: assets/fonts/Comfortaa.ttf
+    - family: Iceland
+      fonts:
+        - asset: assets/fonts/Iceland.ttf
+    - family: JetBrainsMono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono.ttf

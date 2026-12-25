@@ -1,0 +1,20 @@
+import 'package:flutter/material.dart';
+
+import 'shell.dart';
+import 'theme.dart';
+
+void main() => runApp(const UiLibraryApp());
+
+class UiLibraryApp extends StatelessWidget {
+  const UiLibraryApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        title: 'UI Library',
+        debugShowCheckedModeBanner: false,
+        theme: buildTheme(Brightness.light),
+        darkTheme: buildTheme(Brightness.dark),
+        themeMode: ThemeMode.dark,
+        home: const AppShell(),
+      );
+}
