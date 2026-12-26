@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'component_detail.dart';
 import 'home.dart';
 import 'theme.dart';
 
@@ -21,6 +22,23 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int? selected;
+  bool showDetail = false;
+
+  Widget componentList(VoidCallback onTap) => ListTile(
+        shape: const StadiumBorder(),
+        title: Text('Pill button', style: workSans(15, 500)),
+        onTap: onTap,
+      );
+
+  void openDetail() => Navigator.push(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => Scaffold(
+            appBar: AppBar(backgroundColor: Colors.transparent),
+            body: const SafeArea(child: ComponentDetail()),
+          ),
+        ),
+      );
 
   Widget card(Widget child) => Material(
         color: Theme.of(context).colorScheme.surface,
@@ -31,7 +49,10 @@ class _AppShellState extends State<AppShell> {
 
   Widget newButton() => IconButton.filled(
         tooltip: 'New',
-        onPressed: () => setState(() => selected = null),
+        onPressed: () => setState(() {
+          selected = null;
+          showDetail = false;
+        }),
         icon: const Icon(Icons.add),
       );
 
@@ -74,7 +95,12 @@ class _AppShellState extends State<AppShell> {
             ),
           ),
         ),
-        body: const HomeView(),
+        body: selected == 3
+            ? ListView(
+                padding: const EdgeInsets.all(12),
+                children: [componentList(openDetail)],
+              )
+            : const HomeView(),
       );
     }
 
@@ -119,13 +145,19 @@ class _AppShellState extends State<AppShell> {
                     children: [
                       Text(title, style: workSans(18, 600)),
                       const SizedBox(height: 12),
-                      Text('Nothing here yet.', style: workSans(14)),
+                      if (selected == 3)
+                        componentList(() => setState(() => showDetail = true))
+                      else
+                        Text('Nothing here yet.', style: workSans(14)),
                     ],
                   ),
                 )),
               ),
               const SizedBox(width: 8),
-              Expanded(child: card(const HomeView())),
+              Expanded(
+                child: card(
+                    showDetail ? const ComponentDetail() : const HomeView()),
+              ),
             ],
           ),
         ),
