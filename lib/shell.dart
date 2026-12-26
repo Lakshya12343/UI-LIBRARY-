@@ -4,6 +4,7 @@ import 'component_detail.dart';
 import 'component_list.dart';
 import 'components.dart';
 import 'home.dart';
+import 'saved.dart';
 import 'theme.dart';
 
 const sections = [
@@ -16,7 +17,9 @@ const sections = [
 ];
 
 class AppShell extends StatefulWidget {
-  const AppShell({super.key});
+  const AppShell({super.key, required this.store});
+
+  final SavedStore store;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -25,13 +28,30 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int? selected;
   Component? open;
+  late final SavedList saved = SavedList(widget.store);
 
-  bool get listing => selected == 0 || selected == 3;
+  bool get listing => selected == 0 || selected == 3 || selected == 5;
 
-  Widget componentList(ValueChanged<Component> onTap) => ComponentList(
-        key: ValueKey(selected),
-        search: selected == 0,
-        onTap: onTap,
+  @override
+  void initState() {
+    super.initState();
+    saved.ready;
+  }
+
+  @override
+  void dispose() {
+    saved.dispose();
+    super.dispose();
+  }
+
+  Widget componentList(ValueChanged<Component> onTap) => ListenableBuilder(
+        listenable: saved,
+        builder: (context, _) => ComponentList(
+          key: ValueKey(selected),
+          search: selected == 0,
+          only: selected == 5 ? saved.names : null,
+          onTap: onTap,
+        ),
       );
 
   void openDetail(Component component) => Navigator.push(
@@ -39,7 +59,9 @@ class _AppShellState extends State<AppShell> {
         MaterialPageRoute<void>(
           builder: (_) => Scaffold(
             appBar: AppBar(backgroundColor: Colors.transparent),
-            body: SafeArea(child: ComponentDetail(component: component)),
+            body: SafeArea(
+              child: ComponentDetail(component: component, saved: saved),
+            ),
           ),
         ),
       );
@@ -166,7 +188,10 @@ class _AppShellState extends State<AppShell> {
                 child: card(current == null
                     ? const HomeView()
                     : ComponentDetail(
-                        key: ValueKey(current.name), component: current)),
+                        key: ValueKey(current.name),
+                        component: current,
+                        saved: saved,
+                      )),
               ),
             ],
           ),

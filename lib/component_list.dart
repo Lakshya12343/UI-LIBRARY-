@@ -4,10 +4,18 @@ import 'components.dart';
 import 'theme.dart';
 
 class ComponentList extends StatefulWidget {
-  const ComponentList({super.key, required this.onTap, this.search = false});
+  const ComponentList({
+    super.key,
+    required this.onTap,
+    this.search = false,
+    this.only,
+  });
 
   final ValueChanged<Component> onTap;
   final bool search;
+
+  /// When set, only components with these names are listed.
+  final Set<String>? only;
 
   @override
   State<ComponentList> createState() => _ComponentListState();
@@ -21,7 +29,9 @@ class _ComponentListState extends State<ComponentList> {
     final text = query.trim().toLowerCase();
     final matches = [
       for (final c in components)
-        if (c.name.toLowerCase().contains(text)) c,
+        if (c.name.toLowerCase().contains(text) &&
+            (widget.only?.contains(c.name) ?? true))
+          c,
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -36,7 +46,9 @@ class _ComponentListState extends State<ComponentList> {
         if (matches.isEmpty)
           Padding(
             padding: const EdgeInsets.all(12),
-            child: Text('No matches.', style: workSans(14)),
+            child: Text(
+                widget.only == null ? 'No matches.' : 'Nothing saved yet.',
+                style: workSans(14)),
           ),
         Expanded(
           child: ListView(

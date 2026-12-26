@@ -2,12 +2,15 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'components.dart';
+import 'saved.dart';
 import 'theme.dart';
 
 class ComponentDetail extends StatelessWidget {
-  const ComponentDetail({super.key, required this.component});
+  const ComponentDetail(
+      {super.key, required this.component, required this.saved});
 
   final Component component;
+  final SavedList saved;
 
   Widget _preview(BuildContext context) => Container(
         height: 180,
@@ -71,7 +74,22 @@ class ComponentDetail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = Text(component.name, style: workSans(18, 600));
+    final title = Row(
+      children: [
+        Expanded(child: Text(component.name, style: workSans(18, 600))),
+        ListenableBuilder(
+          listenable: saved,
+          builder: (context, _) {
+            final isSaved = saved.names.contains(component.name);
+            return IconButton(
+              tooltip: isSaved ? 'Remove from saved' : 'Save',
+              icon: Icon(isSaved ? Icons.bookmark : Icons.bookmark_border),
+              onPressed: () => saved.toggle(component.name),
+            );
+          },
+        ),
+      ],
+    );
     return Padding(
       padding: const EdgeInsets.all(16),
       child: LayoutBuilder(

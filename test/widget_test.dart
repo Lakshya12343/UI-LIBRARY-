@@ -1,6 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_library/main.dart';
+import 'package:ui_library/saved.dart';
+
+class FakeStore implements SavedStore {
+  Set<String> names = {};
+
+  @override
+  Future<Set<String>> load() async => {...names};
+
+  @override
+  Future<void> save(Set<String> value) async => names = {...value};
+}
 
 Future<void> pumpApp(WidgetTester tester, Size size) async {
   tester.view.physicalSize = size;
@@ -54,5 +65,29 @@ void main() {
     await tester.enterText(field, 'zzz');
     await tester.pump();
     expect(find.text('No matches.'), findsOneWidget);
+  });
+
+  testWidgets('bookmarks show under Saved after a restart', (tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final store = FakeStore();
+
+    await tester.pumpWidget(UiLibraryApp(store: store));
+    await tapAndSettle(tester, find.byTooltip('Components'));
+    await tapAndSettle(tester, find.text('Pill button'));
+    await tapAndSettle(tester, find.byTooltip('Save'));
+    expect(store.names, {'Pill button'});
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(UiLibraryApp(store: store));
+    await tapAndSettle(tester, find.byTooltip('Saved'));
+    expect(find.text('Pill button'), findsOneWidget);
+    expect(find.text('Input card'), findsNothing);
+
+    await tapAndSettle(tester, find.text('Pill button'));
+    await tapAndSettle(tester, find.byTooltip('Remove from saved'));
+    expect(find.text('Nothing saved yet.'), findsOneWidget);
+    expect(store.names, isEmpty);
   });
 }
