@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'component_detail.dart';
+import 'component_list.dart';
+import 'components.dart';
 import 'home.dart';
 import 'theme.dart';
 
@@ -22,20 +24,22 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int? selected;
-  bool showDetail = false;
+  Component? open;
 
-  Widget componentList(VoidCallback onTap) => ListTile(
-        shape: const StadiumBorder(),
-        title: Text('Pill button', style: workSans(15, 500)),
+  bool get listing => selected == 0 || selected == 3;
+
+  Widget componentList(ValueChanged<Component> onTap) => ComponentList(
+        key: ValueKey(selected),
+        search: selected == 0,
         onTap: onTap,
       );
 
-  void openDetail() => Navigator.push(
+  void openDetail(Component component) => Navigator.push(
         context,
         MaterialPageRoute<void>(
           builder: (_) => Scaffold(
             appBar: AppBar(backgroundColor: Colors.transparent),
-            body: const SafeArea(child: ComponentDetail()),
+            body: SafeArea(child: ComponentDetail(component: component)),
           ),
         ),
       );
@@ -51,7 +55,7 @@ class _AppShellState extends State<AppShell> {
         tooltip: 'New',
         onPressed: () => setState(() {
           selected = null;
-          showDetail = false;
+          open = null;
         }),
         icon: const Icon(Icons.add),
       );
@@ -61,6 +65,7 @@ class _AppShellState extends State<AppShell> {
     final size = MediaQuery.sizeOf(context);
     final wide = size.width >= 840 && size.height >= 500;
     final title = selected == null ? 'Recents' : sections[selected!].$2;
+    final current = open;
 
     if (!wide) {
       return Scaffold(
@@ -95,10 +100,10 @@ class _AppShellState extends State<AppShell> {
             ),
           ),
         ),
-        body: selected == 3
-            ? ListView(
+        body: listing
+            ? Padding(
                 padding: const EdgeInsets.all(12),
-                children: [componentList(openDetail)],
+                child: componentList(openDetail),
               )
             : const HomeView(),
       );
@@ -145,8 +150,11 @@ class _AppShellState extends State<AppShell> {
                     children: [
                       Text(title, style: workSans(18, 600)),
                       const SizedBox(height: 12),
-                      if (selected == 3)
-                        componentList(() => setState(() => showDetail = true))
+                      if (listing)
+                        Expanded(
+                          child: componentList(
+                              (c) => setState(() => open = c)),
+                        )
                       else
                         Text('Nothing here yet.', style: workSans(14)),
                     ],
@@ -155,8 +163,10 @@ class _AppShellState extends State<AppShell> {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: card(
-                    showDetail ? const ComponentDetail() : const HomeView()),
+                child: card(current == null
+                    ? const HomeView()
+                    : ComponentDetail(
+                        key: ValueKey(current.name), component: current)),
               ),
             ],
           ),

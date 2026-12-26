@@ -2,6 +2,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_library/main.dart';
 
+Future<void> pumpApp(WidgetTester tester, Size size) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(const UiLibraryApp());
+}
+
+Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('home shows the greeting', (tester) async {
     await tester.pumpWidget(const UiLibraryApp());
@@ -9,31 +21,38 @@ void main() {
   });
 
   testWidgets('phone opens the detail with tabs', (tester) async {
-    tester.view.physicalSize = const Size(400, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(const UiLibraryApp());
-    await tester.tap(find.byTooltip('Open navigation menu'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Components'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Pill button'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester, const Size(400, 800));
+    await tapAndSettle(tester, find.byTooltip('Open navigation menu'));
+    await tapAndSettle(tester, find.text('Components'));
+    await tapAndSettle(tester, find.text('Pill button'));
     expect(find.text('Code'), findsOneWidget);
     expect(find.text('Tips'), findsOneWidget);
     expect(find.byTooltip('Copy code'), findsOneWidget);
   });
 
-  testWidgets('tablet shows the detail side by side', (tester) async {
-    tester.view.physicalSize = const Size(1280, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(const UiLibraryApp());
-    await tester.tap(find.byTooltip('Components'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Pill button'));
-    await tester.pumpAndSettle();
+  testWidgets('tablet opens each component side by side', (tester) async {
+    await pumpApp(tester, const Size(1280, 800));
+    await tapAndSettle(tester, find.byTooltip('Components'));
+    await tapAndSettle(tester, find.text('Pill button'));
     expect(find.byTooltip('Copy code'), findsOneWidget);
     expect(find.text('Code'), findsNothing);
+    await tapAndSettle(tester, find.text('Input card'));
+    expect(find.byTooltip('Send'), findsOneWidget);
+    await tapAndSettle(tester, find.text('Filter chip'));
+    await tapAndSettle(tester, find.byType(FilterChip));
+    expect(tester.widget<FilterChip>(find.byType(FilterChip)).selected, isTrue);
+  });
+
+  testWidgets('search filters by name', (tester) async {
+    await pumpApp(tester, const Size(1280, 800));
+    await tapAndSettle(tester, find.byTooltip('Search'));
+    final field = find.byKey(const Key('component-search'));
+    await tester.enterText(field, 'CHIP');
+    await tester.pump();
+    expect(find.text('Filter chip'), findsOneWidget);
+    expect(find.text('Pill button'), findsNothing);
+    await tester.enterText(field, 'zzz');
+    await tester.pump();
+    expect(find.text('No matches.'), findsOneWidget);
   });
 }
