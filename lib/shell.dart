@@ -8,13 +8,15 @@ import 'saved.dart';
 import 'theme.dart';
 
 const sections = [
-  (Icons.search, 'Search'),
   (Icons.chat_bubble_outline, 'Chats'),
   (Icons.menu_book_outlined, 'Library'),
   (Icons.widgets_outlined, 'Components'),
   (Icons.animation, 'Animations'),
   (Icons.bookmark_border, 'Saved'),
 ];
+
+const componentsSection = 2;
+const savedSection = 4;
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key, required this.store});
@@ -28,9 +30,23 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int? selected;
   Component? open;
+  String query = '';
+  int searches = 0;
   late final SavedList saved = SavedList(widget.store);
 
-  bool get listing => selected == 0 || selected == 3 || selected == 5;
+  bool get listing =>
+      selected == componentsSection || selected == savedSection;
+
+  void select(int? section) => setState(() {
+        selected = section;
+        query = '';
+      });
+
+  void search(String text) => setState(() {
+        selected = componentsSection;
+        query = text;
+        searches++;
+      });
 
   @override
   void initState() {
@@ -47,9 +63,9 @@ class _AppShellState extends State<AppShell> {
   Widget componentList(ValueChanged<Component> onTap) => ListenableBuilder(
         listenable: saved,
         builder: (context, _) => ComponentList(
-          key: ValueKey(selected),
-          search: selected == 0,
-          only: selected == 5 ? saved.names : null,
+          key: ValueKey((selected, searches)),
+          initialQuery: query,
+          only: selected == savedSection ? saved.names : null,
           onTap: onTap,
         ),
       );
@@ -75,10 +91,10 @@ class _AppShellState extends State<AppShell> {
 
   Widget newButton() => IconButton.filled(
         tooltip: 'New',
-        onPressed: () => setState(() {
-          selected = null;
+        onPressed: () {
           open = null;
-        }),
+          select(null);
+        },
         icon: const Icon(Icons.add),
       );
 
@@ -114,7 +130,7 @@ class _AppShellState extends State<AppShell> {
                     leading: Icon(s.$1),
                     title: Text(s.$2, style: workSans(15, 500)),
                     onTap: () {
-                      setState(() => selected = i);
+                      select(i);
                       Navigator.pop(context);
                     },
                   ),
@@ -127,7 +143,7 @@ class _AppShellState extends State<AppShell> {
                 padding: const EdgeInsets.all(12),
                 child: componentList(openDetail),
               )
-            : const HomeView(),
+            : HomeView(onSearch: search),
       );
     }
 
@@ -153,7 +169,7 @@ class _AppShellState extends State<AppShell> {
                               ? Theme.of(context).colorScheme.outlineVariant
                               : null,
                         ),
-                        onPressed: () => setState(() => selected = i),
+                        onPressed: () => select(i),
                         icon: Icon(s.$1),
                       ),
                     const Spacer(),
@@ -186,7 +202,7 @@ class _AppShellState extends State<AppShell> {
               const SizedBox(width: 8),
               Expanded(
                 child: card(current == null
-                    ? const HomeView()
+                    ? HomeView(onSearch: search)
                     : ComponentDetail(
                         key: ValueKey(current.name),
                         component: current,

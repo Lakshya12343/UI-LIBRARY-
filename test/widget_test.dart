@@ -54,9 +54,9 @@ void main() {
     expect(tester.widget<FilterChip>(find.byType(FilterChip)).selected, isTrue);
   });
 
-  testWidgets('search filters by name', (tester) async {
+  testWidgets('search filters the component list', (tester) async {
     await pumpApp(tester, const Size(1280, 800));
-    await tapAndSettle(tester, find.byTooltip('Search'));
+    await tapAndSettle(tester, find.byTooltip('Components'));
     final field = find.byKey(const Key('component-search'));
     await tester.enterText(field, 'CHIP');
     await tester.pump();
@@ -89,5 +89,25 @@ void main() {
     await tapAndSettle(tester, find.byTooltip('Remove from saved'));
     expect(find.text('Nothing saved yet.'), findsOneWidget);
     expect(store.names, isEmpty);
+  });
+
+  testWidgets('the home box opens Components with the text', (tester) async {
+    await pumpApp(tester, const Size(1280, 800));
+    expect(find.byTooltip('Search'), findsNothing);
+    await tester.enterText(
+        find.byKey(const Key('home-search')), 'send a message');
+    await tapAndSettle(tester, find.byTooltip('Find'));
+    expect(find.text('send a message'), findsOneWidget);
+    expect(find.text('Input card'), findsOneWidget);
+    expect(find.text('Pill button'), findsNothing);
+  });
+
+  testWidgets('the keyboard search key works on a phone', (tester) async {
+    await pumpApp(tester, const Size(400, 800));
+    await tester.enterText(find.byKey(const Key('home-search')), 'toggle');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(find.text('Filter chip'), findsOneWidget);
+    expect(find.text('Input card'), findsNothing);
   });
 }

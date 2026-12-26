@@ -2,8 +2,30 @@ import 'package:material_ui/material_ui.dart';
 
 import 'theme.dart';
 
-class HomeView extends StatelessWidget {
-  const HomeView({super.key});
+class HomeView extends StatefulWidget {
+  const HomeView({super.key, required this.onSearch});
+
+  final ValueChanged<String> onSearch;
+
+  @override
+  State<HomeView> createState() => _HomeViewState();
+}
+
+class _HomeViewState extends State<HomeView> {
+  final query = TextEditingController();
+
+  @override
+  void dispose() {
+    query.dispose();
+    super.dispose();
+  }
+
+  void submit() {
+    final text = query.text.trim();
+    query.clear();
+    FocusManager.instance.primaryFocus?.unfocus();
+    widget.onSearch(text);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +56,11 @@ class HomeView extends StatelessWidget {
                   child: Column(
                     children: [
                       TextField(
+                        key: const Key('home-search'),
+                        controller: query,
                         style: workSans(16),
+                        textInputAction: TextInputAction.search,
+                        onSubmitted: (_) => submit(),
                         decoration: const InputDecoration(
                           hintText: 'Search components',
                           border: InputBorder.none,
@@ -51,7 +77,8 @@ class HomeView extends StatelessWidget {
                           ),
                           const Spacer(),
                           IconButton.filled(
-                              onPressed: () {},
+                              tooltip: 'Find',
+                              onPressed: submit,
                               icon: const Icon(Icons.arrow_upward)),
                         ],
                       ),

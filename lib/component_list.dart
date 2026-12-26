@@ -8,12 +8,12 @@ class ComponentList extends StatefulWidget {
   const ComponentList({
     super.key,
     required this.onTap,
-    this.search = false,
+    this.initialQuery = '',
     this.only,
   });
 
   final ValueChanged<Component> onTap;
-  final bool search;
+  final String initialQuery;
 
   /// When set, only components with these names are listed.
   final Set<String>? only;
@@ -23,7 +23,7 @@ class ComponentList extends StatefulWidget {
 }
 
 class _ComponentListState extends State<ComponentList> {
-  String query = '';
+  late String query = widget.initialQuery;
 
   @override
   Widget build(BuildContext context) {
@@ -34,18 +34,20 @@ class _ComponentListState extends State<ComponentList> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.search)
-          TextField(
-            key: const Key('component-search'),
-            style: workSans(15),
-            decoration: const InputDecoration(hintText: 'Describe what you need'),
-            onChanged: (value) => setState(() => query = value),
-          ),
+        TextFormField(
+          key: const Key('component-search'),
+          initialValue: widget.initialQuery,
+          style: workSans(15),
+          decoration: const InputDecoration(hintText: 'Describe what you need'),
+          onChanged: (value) => setState(() => query = value),
+        ),
         if (matches.isEmpty)
           Padding(
             padding: const EdgeInsets.all(12),
             child: Text(
-                widget.only == null ? 'No matches.' : 'Nothing saved yet.',
+                (widget.only?.isEmpty ?? false)
+                    ? 'Nothing saved yet.'
+                    : 'No matches.',
                 style: workSans(14)),
           ),
         Expanded(
