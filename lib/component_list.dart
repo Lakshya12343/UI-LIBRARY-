@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'components.dart';
+import 'search.dart';
 import 'theme.dart';
 
 class ComponentList extends StatefulWidget {
@@ -26,12 +27,9 @@ class _ComponentListState extends State<ComponentList> {
 
   @override
   Widget build(BuildContext context) {
-    final text = query.trim().toLowerCase();
     final matches = [
-      for (final c in components)
-        if (c.name.toLowerCase().contains(text) &&
-            (widget.only?.contains(c.name) ?? true))
-          c,
+      for (final c in searchComponents(query, components))
+        if (widget.only?.contains(c.name) ?? true) c,
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -40,7 +38,7 @@ class _ComponentListState extends State<ComponentList> {
           TextField(
             key: const Key('component-search'),
             style: workSans(15),
-            decoration: const InputDecoration(hintText: 'Search by name'),
+            decoration: const InputDecoration(hintText: 'Describe what you need'),
             onChanged: (value) => setState(() => query = value),
           ),
         if (matches.isEmpty)
@@ -57,6 +55,7 @@ class _ComponentListState extends State<ComponentList> {
                 ListTile(
                   shape: const StadiumBorder(),
                   title: Text(c.name, style: workSans(15, 500)),
+                  subtitle: Text(c.description, style: workSans(13)),
                   onTap: () => widget.onTap(c),
                 ),
             ],

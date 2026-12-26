@@ -3,12 +3,16 @@ import 'package:material_ui/material_ui.dart';
 class Component {
   const Component({
     required this.name,
+    required this.description,
+    required this.tags,
     required this.preview,
     required this.code,
     required this.tips,
   });
 
   final String name;
+  final String description;
+  final List<String> tags;
   final Widget preview;
   final String code;
   final List<String> tips;
@@ -219,6 +223,8 @@ class _ToggleChipState extends State<ToggleChip> {
 final components = <Component>[
   Component(
     name: 'Pill button',
+    description: 'A rounded button that shrinks slightly when pressed.',
+    tags: const ['press', 'tap', 'action', 'submit', 'confirm', 'cta', 'scale', 'animation'],
     preview: PillButton(label: 'Build', onPressed: () {}),
     code: pillButtonCode,
     tips: const [
@@ -229,6 +235,8 @@ final components = <Component>[
   ),
   Component(
     name: 'Input card',
+    description: 'A bordered text box with a send button.',
+    tags: const ['input', 'text', 'field', 'message', 'send', 'chat', 'prompt', 'compose', 'type', 'form'],
     preview: Padding(
       padding: const EdgeInsets.all(16),
       child: InputCard(hint: 'Ask for anything', onSend: () {}),
@@ -241,6 +249,8 @@ final components = <Component>[
   ),
   const Component(
     name: 'Filter chip',
+    description: 'A small toggle for switching a filter on or off.',
+    tags: ['toggle', 'select', 'tag', 'category', 'option', 'choice', 'switch'],
     preview: ToggleChip(label: 'Animations'),
     code: toggleChipCode,
     tips: [
