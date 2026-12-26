@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Download fonts
+        run: |
+          mkdir -p assets/fonts
+          base=https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl
+          get() { curl -fsSL --retry 3 -o "assets/fonts/$1" "$base/$2"; }
+          get WorkSans.ttf 'worksans/WorkSans%5Bwght%5D.ttf'
+          get Comfortaa.ttf 'comfortaa/Comfortaa%5Bwght%5D.ttf'
+          get Iceland.ttf 'iceland/Iceland-Regular.ttf'
+          get JetBrainsMono.ttf 'jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf'
+
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
