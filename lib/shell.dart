@@ -5,6 +5,7 @@ import 'component_list.dart';
 import 'components.dart';
 import 'home.dart';
 import 'saved.dart';
+import 'settings.dart';
 import 'theme.dart';
 
 const sections = [
@@ -20,9 +21,10 @@ const animationsSection = 3;
 const savedSection = 4;
 
 class AppShell extends StatefulWidget {
-  const AppShell({super.key, required this.store});
+  const AppShell({super.key, required this.store, required this.theme});
 
   final SavedStore store;
+  final ThemeSetting theme;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -138,6 +140,15 @@ class _AppShellState extends State<AppShell> {
                       Navigator.pop(context);
                     },
                   ),
+                ListTile(
+                  shape: const StadiumBorder(),
+                  leading: const Icon(Icons.settings_outlined),
+                  title: Text('Settings', style: workSans(15, 500)),
+                  onTap: () {
+                    Navigator.pop(context);
+                    showSettings(this.context, widget.theme);
+                  },
+                ),
               ],
             ),
           ),
@@ -177,7 +188,12 @@ class _AppShellState extends State<AppShell> {
                         icon: Icon(s.$1),
                       ),
                     const Spacer(),
-                    const CircleAvatar(backgroundColor: clay, radius: 18),
+                    IconButton(
+                      tooltip: 'Settings',
+                      onPressed: () => showSettings(context, widget.theme),
+                      icon: const CircleAvatar(
+                          backgroundColor: clay, radius: 18),
+                    ),
                     const SizedBox(height: 12),
                   ],
                 )),

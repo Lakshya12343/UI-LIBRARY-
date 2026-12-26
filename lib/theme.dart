@@ -1,6 +1,12 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 const clay = Color(0xFFD97757);
+
+SystemUiOverlayStyle overlayFor(Brightness brightness) =>
+    brightness == Brightness.dark
+        ? SystemUiOverlayStyle.light
+        : SystemUiOverlayStyle.dark;
 
 TextStyle workSans(double size, [int weight = 400]) => TextStyle(
       fontFamily: 'WorkSans',
@@ -20,6 +26,8 @@ ThemeData buildTheme(Brightness brightness) {
     fontFamily: 'WorkSans',
     scaffoldBackgroundColor: canvas,
     splashFactory: NoSplash.splashFactory,
+    appBarTheme: AppBarTheme(systemOverlayStyle: overlayFor(brightness)),
+    drawerTheme: dark ? null : DrawerThemeData(backgroundColor: card),
     colorScheme: ColorScheme.fromSeed(seedColor: clay, brightness: brightness)
         .copyWith(
       primary: ink,

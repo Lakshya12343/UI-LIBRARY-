@@ -2,6 +2,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_library/main.dart';
 import 'package:ui_library/saved.dart';
+import 'package:ui_library/settings.dart';
+
+class FakeThemeStore implements ThemeStore {
+  ThemeMode mode = ThemeMode.dark;
+
+  @override
+  Future<ThemeMode> load() async => mode;
+
+  @override
+  Future<void> save(ThemeMode value) async => mode = value;
+}
 
 class FakeStore implements SavedStore {
   Set<String> names = {};
@@ -142,5 +153,34 @@ void main() {
     await tapAndSettle(tester, find.byTooltip('Animations'));
     await tapAndSettle(tester, find.text('Thinking asterisk'));
     expect(find.byTooltip('Copy code'), findsOneWidget);
+  });
+
+  testWidgets('the theme choice survives a restart', (tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final store = FakeThemeStore();
+    ThemeMode? shown() =>
+        tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode;
+
+    await tester.pumpWidget(UiLibraryApp(themeStore: store));
+    await tester.pumpAndSettle();
+    expect(shown(), ThemeMode.dark);
+    await tapAndSettle(tester, find.byTooltip('Settings'));
+    await tapAndSettle(tester, find.text('Light'));
+    expect(shown(), ThemeMode.light);
+    expect(store.mode, ThemeMode.light);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(UiLibraryApp(themeStore: store));
+    await tester.pumpAndSettle();
+    expect(shown(), ThemeMode.light);
+  });
+
+  testWidgets('the phone drawer opens Settings', (tester) async {
+    await pumpApp(tester, const Size(400, 800));
+    await tapAndSettle(tester, find.byTooltip('Open navigation menu'));
+    await tapAndSettle(tester, find.text('Settings'));
+    expect(find.text('System'), findsOneWidget);
   });
 }
