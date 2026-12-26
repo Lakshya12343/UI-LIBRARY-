@@ -183,4 +183,30 @@ void main() {
     await tapAndSettle(tester, find.text('Settings'));
     expect(find.text('System'), findsOneWidget);
   });
+
+  Future<void> findWith(WidgetTester tester, String filter, String text) async {
+    await pumpApp(tester, const Size(1280, 800));
+    await tapAndSettle(tester, find.byTooltip('Filter'));
+    await tapAndSettle(tester, find.text(filter).last);
+    await tester.enterText(find.byKey(const Key('home-search')), text);
+    await tapAndSettle(tester, find.byTooltip('Find'));
+  }
+
+  testWidgets('the All filter lists everything', (tester) async {
+    await findWith(tester, 'All', '');
+    expect(find.text('Pill button'), findsOneWidget);
+    expect(find.text('Press scale'), findsOneWidget);
+  });
+
+  testWidgets('the Components filter leaves out animations', (tester) async {
+    await findWith(tester, 'Components', 'press');
+    expect(find.text('Pill button'), findsOneWidget);
+    expect(find.text('Press scale'), findsNothing);
+  });
+
+  testWidgets('the Animations filter opens Animations', (tester) async {
+    await findWith(tester, 'Animations', 'press');
+    expect(find.text('Press scale'), findsOneWidget);
+    expect(find.text('Pill button'), findsNothing);
+  });
 }

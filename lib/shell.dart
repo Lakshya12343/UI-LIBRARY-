@@ -34,6 +34,7 @@ class _AppShellState extends State<AppShell> {
   int? selected;
   Component? open;
   String query = '';
+  HomeFilter? filter;
   int searches = 0;
   late final SavedList saved = SavedList(widget.store);
 
@@ -45,11 +46,15 @@ class _AppShellState extends State<AppShell> {
   void select(int? section) => setState(() {
         selected = section;
         query = '';
+        filter = null;
       });
 
-  void search(String text) => setState(() {
-        selected = componentsSection;
+  void search(String text, HomeFilter chosen) => setState(() {
+        selected = chosen == HomeFilter.animations
+            ? animationsSection
+            : componentsSection;
         query = text;
+        filter = chosen;
         searches++;
       });
 
@@ -72,6 +77,11 @@ class _AppShellState extends State<AppShell> {
           initialQuery: query,
           only: selected == savedSection ? saved.names : null,
           animations: selected == animationsSection,
+          includeAnimations: switch (filter) {
+            HomeFilter.all => true,
+            HomeFilter.components => false,
+            _ => null,
+          },
           onTap: onTap,
         ),
       );

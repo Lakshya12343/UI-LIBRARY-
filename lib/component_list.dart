@@ -11,6 +11,7 @@ class ComponentList extends StatefulWidget {
     this.initialQuery = '',
     this.only,
     this.animations = false,
+    this.includeAnimations,
   });
 
   final ValueChanged<Component> onTap;
@@ -19,8 +20,12 @@ class ComponentList extends StatefulWidget {
   /// When set, only components with these names are listed.
   final Set<String>? only;
 
-  /// Lists only animations. Otherwise animations show up when searching.
+  /// Lists only animations.
   final bool animations;
+
+  /// Whether animations are listed with components. When null, they show up
+  /// only while searching.
+  final bool? includeAnimations;
 
   @override
   State<ComponentList> createState() => _ComponentListState();
@@ -36,7 +41,7 @@ class _ComponentListState extends State<ComponentList> {
       final only = widget.only;
       if (only != null) return only.contains(c.name);
       if (widget.animations) return c.isAnimation;
-      return searching || !c.isAnimation;
+      return !c.isAnimation || (widget.includeAnimations ?? searching);
     }
 
     final matches = [

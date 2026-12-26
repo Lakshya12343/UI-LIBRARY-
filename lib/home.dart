@@ -2,10 +2,20 @@ import 'package:material_ui/material_ui.dart';
 
 import 'theme.dart';
 
+enum HomeFilter {
+  all('All'),
+  components('Components'),
+  animations('Animations');
+
+  const HomeFilter(this.label);
+
+  final String label;
+}
+
 class HomeView extends StatefulWidget {
   const HomeView({super.key, required this.onSearch});
 
-  final ValueChanged<String> onSearch;
+  final void Function(String text, HomeFilter filter) onSearch;
 
   @override
   State<HomeView> createState() => _HomeViewState();
@@ -13,6 +23,7 @@ class HomeView extends StatefulWidget {
 
 class _HomeViewState extends State<HomeView> {
   final query = TextEditingController();
+  HomeFilter filter = HomeFilter.all;
 
   @override
   void dispose() {
@@ -24,7 +35,7 @@ class _HomeViewState extends State<HomeView> {
     final text = query.text.trim();
     query.clear();
     FocusManager.instance.primaryFocus?.unfocus();
-    widget.onSearch(text);
+    widget.onSearch(text, filter);
   }
 
   @override
@@ -68,12 +79,24 @@ class _HomeViewState extends State<HomeView> {
                       ),
                       Row(
                         children: [
-                          IconButton(
-                              onPressed: () {}, icon: const Icon(Icons.add)),
-                          ActionChip(
-                            label: Text('All', style: workSans(13, 500)),
-                            shape: const StadiumBorder(),
-                            onPressed: () {},
+                          PopupMenuButton<HomeFilter>(
+                            tooltip: 'Filter',
+                            initialValue: filter,
+                            onSelected: (value) =>
+                                setState(() => filter = value),
+                            itemBuilder: (context) => [
+                              for (final option in HomeFilter.values)
+                                PopupMenuItem(
+                                  value: option,
+                                  child:
+                                      Text(option.label, style: workSans(14)),
+                                ),
+                            ],
+                            child: Chip(
+                              label:
+                                  Text(filter.label, style: workSans(13, 500)),
+                              shape: const StadiumBorder(),
+                            ),
                           ),
                           const Spacer(),
                           IconButton.filled(
