@@ -110,4 +110,37 @@ void main() {
     expect(find.text('Filter chip'), findsOneWidget);
     expect(find.text('Input card'), findsNothing);
   });
+
+  testWidgets('animations have their own list and are searchable',
+      (tester) async {
+    await pumpApp(tester, const Size(1280, 800));
+    await tapAndSettle(tester, find.byTooltip('Components'));
+    expect(find.text('Press scale'), findsNothing);
+    await tester.enterText(
+        find.byKey(const Key('component-search')), 'loading');
+    await tester.pump();
+    expect(find.text('Thinking asterisk'), findsOneWidget);
+
+    await tapAndSettle(tester, find.byTooltip('Animations'));
+    expect(find.text('Pill button'), findsNothing);
+
+    // The asterisk loops, so pumpAndSettle would never finish here.
+    await tester.tap(find.text('Thinking asterisk'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byTooltip('Copy code'), findsOneWidget);
+    await tapAndSettle(tester, find.text('Fade-up entrance'));
+    expect(find.text('Ship'), findsOneWidget);
+    await tapAndSettle(tester, find.text('Press scale'));
+    expect(find.text('Hold me'), findsOneWidget);
+  });
+
+  testWidgets('the asterisk stays still with reduced motion', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await pumpApp(tester, const Size(1280, 800));
+    await tapAndSettle(tester, find.byTooltip('Animations'));
+    await tapAndSettle(tester, find.text('Thinking asterisk'));
+    expect(find.byTooltip('Copy code'), findsOneWidget);
+  });
 }

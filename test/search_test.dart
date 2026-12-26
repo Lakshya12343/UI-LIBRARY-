@@ -18,8 +18,19 @@ void main() {
     expect(names('button'), ['Pill button', 'Input card']);
   });
 
+  test('animations can be found', () {
+    expect(names('loading'), ['Thinking asterisk']);
+  });
+
   test('an empty query lists everything', () {
-    expect(names('  '), ['Pill button', 'Input card', 'Filter chip']);
+    expect(names('  '), [
+      'Pill button',
+      'Input card',
+      'Filter chip',
+      'Thinking asterisk',
+      'Fade-up entrance',
+      'Press scale',
+    ]);
   });
 
   test('unknown words match nothing', () {

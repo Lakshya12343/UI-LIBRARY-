@@ -16,6 +16,7 @@ const sections = [
 ];
 
 const componentsSection = 2;
+const animationsSection = 3;
 const savedSection = 4;
 
 class AppShell extends StatefulWidget {
@@ -35,7 +36,9 @@ class _AppShellState extends State<AppShell> {
   late final SavedList saved = SavedList(widget.store);
 
   bool get listing =>
-      selected == componentsSection || selected == savedSection;
+      selected == componentsSection ||
+      selected == animationsSection ||
+      selected == savedSection;
 
   void select(int? section) => setState(() {
         selected = section;
@@ -66,6 +69,7 @@ class _AppShellState extends State<AppShell> {
           key: ValueKey((selected, searches)),
           initialQuery: query,
           only: selected == savedSection ? saved.names : null,
+          animations: selected == animationsSection,
           onTap: onTap,
         ),
       );

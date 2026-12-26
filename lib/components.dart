@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'animations.dart';
+
 class Component {
   const Component({
     required this.name,
@@ -8,6 +10,7 @@ class Component {
     required this.preview,
     required this.code,
     required this.tips,
+    this.isAnimation = false,
   });
 
   final String name;
@@ -16,6 +19,7 @@ class Component {
   final Widget preview;
   final String code;
   final List<String> tips;
+  final bool isAnimation;
 }
 
 const pillButtonCode = '''
@@ -258,4 +262,5 @@ final components = <Component>[
       'Show the selected state with a check, not only a color change.',
     ],
   ),
+  ...animationEntries,
 ];
