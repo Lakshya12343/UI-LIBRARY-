@@ -11,7 +11,7 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: subosito/flutter-action@v2
         with:
@@ -31,3 +31,14 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
+
+      - name: Generate Android project
+        run: flutter create --platforms=android --org com.lakshya12343 --project-name ui_library .
+
+      - run: flutter build apk --debug
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ui-library-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
