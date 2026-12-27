@@ -35,10 +35,10 @@ jobs:
       - name: Generate Android project
         run: flutter create --platforms=android --org com.lakshya12343 --project-name ui_library .
 
-      - run: flutter build apk --debug
+      - run: flutter build apk --release --target-platform android-arm64
 
       - uses: actions/upload-artifact@v7
         with:
-          name: ui-library-debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: ui-library-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
