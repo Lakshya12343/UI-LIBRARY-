@@ -35,7 +35,24 @@ jobs:
       - name: Generate Android project
         run: flutter create --platforms=android --org com.lakshya12343 --project-name ui_library .
 
-      - run: flutter build apk --release --target-platform android-arm64
+      - name: Allow internet access
+        run: |
+          manifest=android/app/src/main/AndroidManifest.xml
+          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' "$manifest"
+          grep -q 'android.permission.INTERNET' "$manifest"
+
+      - name: Build release APK
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ vars.SUPABASE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ]; then
+            echo "Set the SUPABASE_URL and SUPABASE_KEY repository variables."
+            exit 1
+          fi
+          flutter build apk --release --target-platform android-arm64 \
+            --dart-define="SUPABASE_URL=$SUPABASE_URL" \
+            --dart-define="SUPABASE_KEY=$SUPABASE_KEY"
 
       - uses: actions/upload-artifact@v7
         with:

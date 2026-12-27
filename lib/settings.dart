@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'auth.dart';
 import 'theme.dart';
 
 class ThemeStore {
@@ -67,6 +68,23 @@ Future<void> showSettings(BuildContext context, ThemeSetting theme) =>
                 selected: mode == option,
                 trailing: mode == option ? const Icon(Icons.check) : null,
                 onTap: () => theme.choose(option),
+              ),
+            if (AuthScope.of(context).email case final email?)
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+                leading: const Icon(Icons.logout),
+                title: Text('Sign out', style: workSans(15)),
+                subtitle: Text(email, style: workSans(13)),
+                onTap: () async {
+                  final auth = AuthScope.of(context);
+                  final navigator = Navigator.of(context);
+                  try {
+                    await auth.signOut();
+                  } catch (error) {
+                    debugPrint('Sign out failed: $error');
+                  }
+                  navigator.popUntil((route) => route.isFirst);
+                },
               ),
           ],
         ),
